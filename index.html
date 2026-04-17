@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PYSL Bank </title>
+    <style>
+        :root {
+            --hdfc-blue: #004c8f;
+            --hdfc-red: #ed232a;
+            --bg-gray: #f2f5f8;
+            --dark-gray: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-gray);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* --- Setup Screen --- */
+        #setup-screen {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--hdfc-blue);
+            margin-bottom: 20px;
+        }
+        .logo span { color: var(--hdfc-red); }
+
+        .input-box {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .btn-start {
+            width: 100%;
+            background: var(--hdfc-blue);
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* --- Main Dashboard (Hidden initially) --- */
+        #dashboard {
+            display: none;
+            width: 90%;
+            max-width: 800px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .header-bar {
+            background: white;
+            border-bottom: 4px solid var(--hdfc-blue);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-banner {
+            background: var(--hdfc-blue);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .main-content {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            border: 1px solid #e0e0e0;
+            padding: 20px;
+            border-radius: 6px;
+            background: #fff;
+        }
+
+        .card h3 { margin-top: 0; color: var(--hdfc-blue); font-size: 14px; text-transform: uppercase; }
+
+        .balance-display {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 15px 0;
+            color: var(--dark-gray);
+        }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 10px; }
+
+        button {
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            border: none;
+            transition: 0.2s;
+        }
+
+        .btn-action { background: var(--hdfc-blue); color: white; flex: 1; }
+        .btn-secondary { background: #f0f0f0; color: var(--hdfc-blue); border: 1px solid var(--hdfc-blue); }
+        .btn-hide { background: var(--hdfc-red); color: white; font-size: 12px; }
+
+        .system-log {
+            background: #1e1e1e;
+            color: #00ff00;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 15px;
+            height: 120px;
+            overflow-y: auto;
+            font-size: 13px;
+        }
+
+        .random-link {
+            font-size: 12px;
+            color: var(--hdfc-blue);
+            text-decoration: underline;
+            cursor: pointer;
+            display: block;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Start Screen -->
+    <div id="setup-screen">
+        <div class="logo">PYSL <span>BANK</span></div>
+        <p>Please initialize your account</p>
+        <input type="text" id="input-name" class="input-box" placeholder="Enter Full Name">
+        <input type="text" id="input-acc" class="input-box" placeholder="Enter Account Number">
+        <span class="random-link" onclick="generateRandomAcc()">Generate Random Number</span>
+        <button class="btn-start" onclick="startSystem()">ACCESS SYSTEM</button>
+    </div>
+
+    <!-- Main Banking System -->
+    <div id="dashboard">
+        <div class="header-bar">
+            <div class="logo" style="margin:0; font-size: 20px;">HDFC <span>BANK</span></div>
+            <div style="font-size: 12px; color: #666;">Secure NetBanking</div>
+        </div>
+
+        <div class="user-banner">
+            <div>
+                <h2 id="disp-name" style="margin:0; font-size: 22px;">User Name</h2>
+                <span style="opacity: 0.8; font-size: 14px;">A/C: <span id="disp-acc">000000</span></span>
+            </div>
+            <button class="btn-hide" onclick="toggleBalanceVisibility()" id="hide-btn">HIDE BALANCE</button>
+        </div>
+
+        <div class="main-content">
+            <div class="card">
+                <h3>Current Balance</h3>
+                <div class="balance-display" id="balance-val">₹ 5,000.00</div>
+                <button class="btn-secondary" style="width: 100%;" onclick="acc1.checkBalance()">Check Balance (Refresh Log)</button>
+            </div>
+
+            <div class="card">
+                <h3>Transactions</h3>
+                <input type="number" id="amt-input" class="input-box" placeholder="Amount (₹)">
+                <div class="btn-group">
+                    <button class="btn-action" onclick="doDeposit()">Deposit</button>
+                    <button class="btn-action" onclick="doWithdraw()">Withdraw</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="system-log" id="terminal">
+            [System] Waiting for user authentication...<br>
+        </div>
+    </div>
+
+    <script>
+        let acc1;
+        let balanceHidden = false;
+
+        // C++ Class Translation
+        class Account {
+            constructor(accNo, name, bal) {
+                this.accountNumber = accNo;
+                this.accountHolder = name;
+                this.balance = bal;
+            }
+
+            log(msg) {
+                const term = document.getElementById('terminal');
+                term.innerHTML += `> ${msg}<br>`;
+                term.scrollTop = term.scrollHeight;
+            }
+
+            deposit(amount) {
+                if (amount > 0) {
+                    this.balance += amount;
+                    this.log(`Amount Deposited: ₹${amount}`);
+                    this.updateUI();
+                } else {
+                    this.log("Error: Invalid deposit amount!");
+                }
+            }
+
+            withdraw(amount) {
+                if (amount > 0 && amount <= this.balance) {
+                    this.balance -= amount;
+                    this.log(`Amount Withdrawn: ₹${amount}`);
+                    this.updateUI();
+                } else {
+                    this.log("Error: Insufficient balance or invalid amount!");
+                }
+            }
+
+            checkBalance() {
+                this.log(`Balance Inquiry: ₹${this.balance.toFixed(2)}`);
+                this.updateUI();
+            }
+
+            updateUI() {
+                const balElement = document.getElementById('balance-val');
+                if (balanceHidden) {
+                    balElement.innerText = "₹ ••••••";
+                } else {
+                    balElement.innerText = "₹ " + this.balance.toLocaleString('en-IN', {minimumFractionDigits: 2});
+                }
+            }
+        }
+
+        function generateRandomAcc() {
+            const random = Math.floor(1000000000 + Math.random() * 9000000000);
+            document.getElementById('input-acc').value = random;
+        }
+
+        function startSystem() {
+            const name = document.getElementById('input-name').value;
+            const accNo = document.getElementById('input-acc').value;
+
+            if (!name || !accNo) {
+                alert("Please enter both Name and Account Number");
+                return;
+            }
+
+            // Create Instance
+            acc1 = new Account(accNo, name, 5000.00);
+
+            // Update UI
+            document.getElementById('disp-name').innerText = name;
+            document.getElementById('disp-acc').innerText = accNo;
+            acc1.updateUI();
+
+            // Switch Screens
+            document.getElementById('setup-screen').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            
+            acc1.log(`Session started for ${name}`);
+            acc1.log(`Initial Balance: ₹5,000.00`);
+        }
+
+        function toggleBalanceVisibility() {
+            balanceHidden = !balanceHidden;
+            const btn = document.getElementById('hide-btn');
+            btn.innerText = balanceHidden ? "SHOW BALANCE" : "HIDE BALANCE";
+            acc1.updateUI();
+        }
+
+        function doDeposit() {
+            const val = parseFloat(document.getElementById('amt-input').value);
+            if(isNaN(val)) return;
+            acc1.deposit(val);
+            document.getElementById('amt-input').value = '';
+        }
+
+        function doWithdraw() {
+            const val = parseFloat(document.getElementById('amt-input').value);
+            if(isNaN(val)) return;
+            acc1.withdraw(val);
+            document.getElementById('amt-input').value = '';
+        }
+    </script>
+</body>
+</html>
